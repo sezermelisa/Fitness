@@ -1,0 +1,640 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Mein Plan">
+<title>Mein Plan</title>
+<style>
+:root{
+  --blue:#185FA5;--blue-l:#E6F1FB;--blue-m:#85B7EB;--blue-d:#042C53;
+  --green:#1D9E75;--green-l:#EAF3DE;--green-d:#27500A;
+  --amber:#BA7517;--amber-l:#FAEEDA;--amber-d:#633806;
+  --red:#E24B4A;--red-l:#FCEBEB;--red-d:#A32D2D;
+  --purple:#534AB7;--purple-l:#EEEDFE;--purple-d:#3C3489;
+  --teal:#0F6E56;--teal-l:#E1F5EE;--teal-d:#085041;
+  --bg:#f2f2f7;--card:#fff;--bord:rgba(0,0,0,0.1);
+  --t:#1c1c1e;--t2:#6c6c70;--t3:#aeaeb2;
+  --r:12px;--rs:8px;--rp:20px;
+}
+@media(prefers-color-scheme:dark){:root{
+  --bg:#1c1c1e;--card:#2c2c2e;--bord:rgba(255,255,255,0.1);
+  --t:#fff;--t2:#aeaeb2;--t3:#636366;
+  --blue-l:#0c3058;--green-l:#0d3320;--amber-l:#3a2800;--red-l:#3a0f0f;--purple-l:#1e1a4a;--teal-l:#062e24;
+  --blue-d:#B5D4F4;--green-d:#9FE1CB;--amber-d:#FAC775;--red-d:#F09595;--purple-d:#AFA9EC;--teal-d:#5DCAA5;
+}}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent;}
+body{font-family:-apple-system,BlinkMacSystemFont,'SF Pro Text',sans-serif;background:var(--bg);color:var(--t);min-height:100vh;padding-bottom:calc(80px + env(safe-area-inset-bottom));}
+.topbar{background:var(--card);border-bottom:0.5px solid var(--bord);padding:12px 16px;padding-top:calc(env(safe-area-inset-top,20px) + 12px);position:sticky;top:0;z-index:100;}
+.tb-title{font-size:20px;font-weight:700;color:var(--t);}
+.tb-sub{font-size:13px;color:var(--t2);margin-top:1px;min-height:18px;}
+.bottom-nav{position:fixed;bottom:0;left:0;right:0;background:var(--card);border-top:0.5px solid var(--bord);display:flex;padding:8px 0 calc(8px + env(safe-area-inset-bottom));z-index:200;}
+.bni{flex:1;display:flex;flex-direction:column;align-items:center;gap:3px;cursor:pointer;padding:4px 0;background:none;border:none;}
+.bni svg{width:22px;height:22px;stroke:var(--t3);stroke-width:1.8;fill:none;}
+.bni span{font-size:10px;font-weight:500;color:var(--t3);}
+.bni.active svg{stroke:var(--blue);}
+.bni.active span{color:var(--blue);}
+.page{display:none;padding:16px;}
+.page.active{display:block;}
+.sec{font-size:11px;font-weight:600;text-transform:uppercase;letter-spacing:0.07em;color:var(--t3);margin:18px 0 8px;}
+.sec:first-of-type{margin-top:0;}
+.banner{border-radius:var(--r);padding:14px 16px;margin-bottom:16px;display:flex;align-items:center;gap:12px;}
+.banner.blue{background:var(--blue);}
+.banner.green{background:var(--green);}
+.banner.amber{background:var(--amber);}
+.banner.teal{background:var(--teal);}
+.bico{width:42px;height:42px;background:rgba(255,255,255,0.15);border-radius:var(--rs);display:flex;align-items:center;justify-content:center;flex-shrink:0;}
+.bico svg{width:22px;height:22px;stroke:white;fill:none;stroke-width:2;}
+.blabel{font-size:11px;color:rgba(255,255,255,0.7);font-weight:500;text-transform:uppercase;letter-spacing:0.05em;margin-bottom:2px;}
+.bval{font-size:15px;font-weight:600;color:white;}
+.card{background:var(--card);border-radius:var(--r);border:0.5px solid var(--bord);padding:14px;margin-bottom:10px;}
+.row{display:flex;justify-content:space-between;align-items:center;padding:7px 0;border-bottom:0.5px solid var(--bord);gap:8px;}
+.row:last-child{border-bottom:none;}
+.rn{font-size:13px;color:var(--t);}
+.rv{font-size:12px;color:var(--t2);text-align:right;}
+.rv.ok{color:var(--green);font-weight:500;}
+.rv.warn{color:var(--amber);font-weight:500;}
+.rv.bad{color:var(--red);font-weight:500;}
+.badge{display:inline-block;font-size:11px;font-weight:600;padding:3px 9px;border-radius:var(--rp);}
+.b-blue{background:var(--blue-l);color:var(--blue);}
+.b-green{background:var(--green-l);color:var(--teal);}
+.b-amber{background:var(--amber-l);color:var(--amber);}
+.b-purple{background:var(--purple-l);color:var(--purple);}
+.hl{border-radius:var(--rs);padding:10px 12px;font-size:13px;line-height:1.55;margin-top:8px;}
+.hl.blue{background:var(--blue-l);color:var(--blue);}
+.hl.green{background:var(--green-l);color:var(--teal-d);}
+.hl.amber{background:var(--amber-l);color:var(--amber-d);}
+.hl.red{background:var(--red-l);color:var(--red-d);}
+.day-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px;}
+.day{border-radius:var(--r);padding:12px;border:0.5px solid var(--bord);}
+.day.gym-a{background:var(--blue-l);border-color:var(--blue-m);}
+.day.gym-b{background:var(--purple-l);border-color:#AFA9EC;}
+.day.run{background:var(--green-l);border-color:#97C459;}
+.day.rest{background:var(--card);}
+.day.today{outline:2.5px solid var(--blue);outline-offset:2px;}
+.day-tag{font-size:10px;font-weight:600;text-transform:uppercase;letter-spacing:0.05em;margin-bottom:3px;}
+.gym-a .day-tag{color:var(--blue);}
+.gym-b .day-tag{color:var(--purple);}
+.run .day-tag{color:var(--green);}
+.rest .day-tag{color:var(--t3);}
+.day-title{font-size:13px;font-weight:600;margin-bottom:4px;}
+.gym-a .day-title{color:var(--blue-d);}
+.gym-b .day-title{color:var(--purple-d);}
+.run .day-title{color:var(--green-d);}
+.rest .day-title{color:var(--t);}
+.day-sub{font-size:11px;line-height:1.6;}
+.gym-a .day-sub{color:var(--blue);}
+.gym-b .day-sub{color:var(--purple);}
+.run .day-sub{color:var(--green);}
+.rest .day-sub{color:var(--t2);}
+.stat-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:10px;}
+.stat{background:var(--bg);border-radius:var(--rs);padding:12px;}
+.stat-l{font-size:11px;color:var(--t2);margin-bottom:4px;}
+.stat-v{font-size:20px;font-weight:700;color:var(--t);}
+.stat-u{font-size:11px;font-weight:400;color:var(--t2);}
+.step-row{display:flex;gap:12px;align-items:flex-start;padding:10px 0;border-bottom:0.5px solid var(--bord);}
+.step-row:last-child{border-bottom:none;}
+.snum{width:26px;height:26px;border-radius:50%;background:var(--blue-l);color:var(--blue);font-size:12px;font-weight:700;display:flex;align-items:center;justify-content:center;flex-shrink:0;margin-top:1px;}
+.stitle{font-size:14px;font-weight:600;color:var(--t);margin-bottom:2px;}
+.sdesc{font-size:12px;color:var(--t2);line-height:1.5;}
+.stime{display:inline-block;font-size:11px;font-weight:600;background:var(--blue-l);color:var(--blue);padding:2px 8px;border-radius:var(--rp);margin-top:5px;}
+.rule-card{background:var(--card);border:0.5px solid var(--bord);border-left:3px solid var(--green);border-radius:0 var(--r) var(--r) 0;padding:12px 14px;margin-bottom:8px;}
+.rnum{font-size:10px;font-weight:700;color:var(--green);text-transform:uppercase;letter-spacing:0.06em;margin-bottom:3px;}
+.rtitle{font-size:14px;font-weight:600;color:var(--t);margin-bottom:3px;}
+.rdesc{font-size:12px;color:var(--t2);line-height:1.5;}
+/* GYM TRACKER */
+.wsel{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:14px;}
+.wsb{padding:13px 12px;border-radius:var(--r);border:0.5px solid var(--bord);background:var(--card);cursor:pointer;text-align:left;}
+.wsb.sa{background:var(--blue-l);border-color:var(--blue-m);}
+.wsb.sb{background:var(--purple-l);border-color:#AFA9EC;}
+.wtag{font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:0.04em;margin-bottom:3px;}
+.wsb.sa .wtag{color:var(--blue);}
+.wsb.sb .wtag{color:var(--purple);}
+.wsb:not(.sa):not(.sb) .wtag{color:var(--t3);}
+.wtitle{font-size:13px;font-weight:600;color:var(--t);}
+.wsub{font-size:11px;color:var(--t2);margin-top:2px;}
+.ex-card{background:var(--card);border-radius:var(--r);border:0.5px solid var(--bord);padding:14px;margin-bottom:10px;}
+.ex-top{display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:10px;}
+.ex-name{font-size:15px;font-weight:600;color:var(--t);}
+.ex-tgt{font-size:11px;color:var(--t2);background:var(--bg);padding:3px 9px;border-radius:var(--rp);font-weight:500;white-space:nowrap;}
+.sets-note{font-size:11px;color:var(--t3);margin-bottom:8px;}
+.sets-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-bottom:8px;}
+.sc{display:flex;flex-direction:column;gap:4px;align-items:center;}
+.sl{font-size:10px;font-weight:600;text-transform:uppercase;letter-spacing:0.04em;color:var(--t3);}
+.si{width:100%;padding:10px 2px;font-size:16px;font-weight:600;text-align:center;border:0.5px solid var(--bord);border-radius:var(--rs);background:var(--bg);color:var(--t);-webkit-appearance:none;}
+.si:focus{outline:none;border-color:var(--blue);background:var(--blue-l);}
+.ex-prev{display:flex;justify-content:space-between;align-items:center;padding:8px 10px;background:var(--bg);border-radius:var(--rs);}
+.pv-label{font-size:11px;color:var(--t2);}
+.pv-val{font-size:12px;font-weight:700;}
+.pv-val.up{color:var(--green);}
+.pv-val.none{color:var(--t3);}
+.save-btn{width:100%;padding:14px;font-size:16px;font-weight:600;background:var(--blue);color:white;border:none;border-radius:var(--r);cursor:pointer;margin-top:8px;display:flex;align-items:center;justify-content:center;gap:8px;}
+.save-btn svg{width:18px;height:18px;stroke:white;fill:none;stroke-width:2.5;}
+.save-btn:active{opacity:0.85;}
+/* HISTORY */
+.hist-s{background:var(--card);border-radius:var(--r);border:0.5px solid var(--bord);margin-bottom:10px;overflow:hidden;}
+.hdr{padding:12px 14px;display:flex;justify-content:space-between;align-items:center;cursor:pointer;}
+.hdate{font-size:13px;font-weight:600;color:var(--t);}
+.htype{font-size:11px;font-weight:600;padding:3px 9px;border-radius:var(--rp);}
+.htype.a{background:var(--blue-l);color:var(--blue);}
+.htype.b{background:var(--purple-l);color:var(--purple);}
+.hchev{color:var(--t3);font-size:20px;line-height:1;transition:transform .2s;}
+.hbody{border-top:0.5px solid var(--bord);padding:10px 14px;display:none;}
+.hbody.open{display:block;}
+.hex-row{display:flex;justify-content:space-between;padding:5px 0;border-bottom:0.5px solid var(--bord);font-size:13px;}
+.hex-row:last-child{border-bottom:none;}
+.del-btn{background:none;border:none;color:var(--t3);cursor:pointer;padding:4px;display:flex;align-items:center;}
+.del-btn svg{width:16px;height:16px;stroke:currentColor;fill:none;stroke-width:2;}
+/* PROGRESS */
+.filter-row{display:flex;gap:6px;margin-bottom:12px;overflow-x:auto;padding-bottom:2px;scrollbar-width:none;}
+.filter-row::-webkit-scrollbar{display:none;}
+.ftab{flex-shrink:0;padding:6px 12px;font-size:12px;font-weight:500;border-radius:var(--rp);border:0.5px solid var(--bord);background:var(--card);color:var(--t2);cursor:pointer;}
+.ftab.active{background:var(--blue);color:white;border-color:var(--blue);}
+.prog-card{background:var(--card);border-radius:var(--r);border:0.5px solid var(--bord);padding:14px;margin-bottom:10px;}
+.pname{font-size:14px;font-weight:600;color:var(--t);margin-bottom:12px;}
+.pchart{height:80px;display:flex;align-items:flex-end;gap:3px;}
+.bwrap{flex:1;display:flex;flex-direction:column;align-items:center;gap:3px;}
+.bar{width:100%;background:var(--blue);border-radius:3px 3px 0 0;min-height:4px;transition:height .3s;}
+.bval{font-size:10px;color:var(--t2);font-weight:500;}
+.bdate{font-size:9px;color:var(--t3);}
+.pstats{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;margin-top:12px;}
+.ps{background:var(--bg);border-radius:var(--rs);padding:8px;text-align:center;}
+.psl{font-size:10px;color:var(--t3);font-weight:500;text-transform:uppercase;margin-bottom:3px;}
+.psv{font-size:14px;font-weight:700;color:var(--t);}
+.psv.up{color:var(--green);}
+.pall-title{font-size:13px;font-weight:600;color:var(--t);margin-bottom:8px;}
+/* TABS inside pages */
+.ptabs{display:flex;gap:6px;margin-bottom:14px;}
+.ptab{flex:1;padding:9px 6px;font-size:12px;font-weight:500;border-radius:var(--rp);border:0.5px solid var(--bord);background:var(--card);color:var(--t2);cursor:pointer;text-align:center;}
+.ptab.active{background:var(--blue);color:white;border-color:var(--blue);}
+.subpage{display:none;}
+.subpage.active{display:block;}
+/* TOAST */
+.toast{position:fixed;bottom:calc(90px + env(safe-area-inset-bottom));left:50%;transform:translateX(-50%) translateY(60px);background:#1c1c1e;color:white;padding:10px 20px;border-radius:var(--rp);font-size:13px;font-weight:500;transition:transform .3s;z-index:999;white-space:nowrap;}
+.toast.show{transform:translateX(-50%) translateY(0);}
+.empty{text-align:center;padding:40px 20px;color:var(--t3);font-size:14px;line-height:1.6;}
+</style>
+</head>
+<body>
+<div class="topbar">
+  <div class="tb-title" id="page-title">Mein Plan</div>
+  <div class="tb-sub" id="page-sub"></div>
+</div>
+
+<!-- PAGE: HEUTE -->
+<div id="page-heute" class="page active">
+  <div class="banner blue" id="today-banner">
+    <div class="bico"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg></div>
+    <div><div class="blabel" id="hday">Montag</div><div class="bval" id="hplan">Gym A – Oberkörper</div></div>
+  </div>
+  <div class="sec">Deine Woche</div>
+  <div class="day-grid">
+    <div class="day gym-a" id="wd1"><div class="day-tag">Montag</div><div class="day-title">Gym A</div><div class="day-sub">Brust · Schultern · Tri<br>+ 10 min dehnen</div></div>
+    <div class="day rest" id="wd2"><div class="day-tag">Dienstag</div><div class="day-title">Dehnen + Büro</div><div class="day-sub">10 min morgens<br>alle 60 min aufstehen</div></div>
+    <div class="day run" id="wd3"><div class="day-tag">Mittwoch</div><div class="day-title">Laufen + Sauna</div><div class="day-sub">5 km locker<br>Sauna danach</div></div>
+    <div class="day rest" id="wd4"><div class="day-tag">Donnerstag</div><div class="day-title">Erholung</div><div class="day-sub">10 min dehnen<br>Spazieren optional</div></div>
+    <div class="day gym-b" id="wd5"><div class="day-tag">Freitag</div><div class="day-title">Gym B</div><div class="day-sub">Rücken · Bizeps · Beine<br>+ 10 min dehnen</div></div>
+    <div class="day rest" id="wd6"><div class="day-tag">Sa & So</div><div class="day-title">Aktiv erholen</div><div class="day-sub">Dehnen · Spazieren<br>Sauna Sa optional</div></div>
+  </div>
+  <div class="sec">Ernährung heute</div>
+  <div class="stat-grid">
+    <div class="stat"><div class="stat-l">Kalorien</div><div class="stat-v">2.600 <span class="stat-u">kcal</span></div></div>
+    <div class="stat"><div class="stat-l">Protein</div><div class="stat-v">150 <span class="stat-u">g</span></div></div>
+    <div class="stat"><div class="stat-l">Kohlenhydrate</div><div class="stat-v">280 <span class="stat-u">g</span></div></div>
+    <div class="stat"><div class="stat-l">Fette</div><div class="stat-v">80 <span class="stat-u">g</span></div></div>
+  </div>
+</div>
+
+<!-- PAGE: GYM (Tracker + Verlauf + Fortschritt) -->
+<div id="page-gym" class="page">
+  <div class="ptabs">
+    <button class="ptab active" onclick="showSub('gym','track',this)">Training</button>
+    <button class="ptab" onclick="showSub('gym','hist',this)">Verlauf</button>
+    <button class="ptab" onclick="showSub('gym','prog',this)">Fortschritt</button>
+  </div>
+
+  <!-- TRACK -->
+  <div id="gym-track" class="subpage active">
+    <div class="wsel">
+      <button class="wsb sa" id="btn-a" onclick="selW('A')"><div class="wtag">Gym A</div><div class="wtitle">Oberkörper Push</div><div class="wsub">Brust · Schultern · Tri</div></button>
+      <button class="wsb" id="btn-b" onclick="selW('B')"><div class="wtag">Gym B</div><div class="wtitle">Rücken & Beine</div><div class="wsub">Rücken · Bizeps · Beine</div></button>
+    </div>
+    <div class="hl blue" style="margin-bottom:14px;">3 oder 4 Sätze – leere Felder = Satz weggelassen. Beides ist ok.</div>
+    <div id="ex-container"></div>
+    <button class="save-btn" onclick="saveSession()">
+      <svg viewBox="0 0 24 24"><path d="M19 21H5a2 2 0 01-2-2V5a2 2 0 012-2h11l5 5v11a2 2 0 01-2 2z"/><polyline points="17 21 17 13 7 13 7 21"/><polyline points="7 3 7 8 15 8"/></svg>
+      Training speichern
+    </button>
+  </div>
+
+  <!-- HIST -->
+  <div id="gym-hist" class="subpage">
+    <div id="hist-container"><div class="empty">Noch kein Training gespeichert.</div></div>
+  </div>
+
+  <!-- FORTSCHRITT -->
+  <div id="gym-prog" class="subpage">
+    <div class="filter-row" id="prog-filter"></div>
+    <div id="prog-detail"></div>
+    <div class="sec" style="margin-top:8px;">Alle Übungen – aktuelles Maximalgewicht</div>
+    <div id="prog-all"></div>
+  </div>
+</div>
+
+<!-- PAGE: DEHNEN -->
+<div id="page-dehnen" class="page">
+  <div class="banner teal">
+    <div class="bico"><svg viewBox="0 0 24 24"><circle cx="12" cy="5" r="2"/><path d="M12 7v6M9 21l3-8 3 8M7 12l5 2 5-2"/></svg></div>
+    <div><div class="blabel">Täglich</div><div class="bval">10 Minuten – jeden Tag</div></div>
+  </div>
+  <div class="sec">Die 5 Übungen</div>
+  <div class="card">
+    <div class="step-row"><div class="snum">1</div><div><div class="stitle">Hüftbeuger-Ausfallschritt</div><div class="sdesc">Knie am Boden, Becken nach vorne-unten drücken bis Zug in der Leiste spürbar. Rücken gerade halten.</div><span class="stime">2 × 45 sek / Seite</span></div></div>
+    <div class="step-row"><div class="snum">2</div><div><div class="stitle">Hamstring liegend</div><div class="sdesc">Auf dem Rücken liegen. Bein strecken, Handtuch ums Fußgelenk legen und sanft zur Brust ziehen. Kein Schwingen.</div><span class="stime">2 × 45 sek / Seite</span></div></div>
+    <div class="step-row"><div class="snum">3</div><div><div class="stitle">Piriformis Figur-4</div><div class="sdesc">Rücken liegen. Knöchel auf Oberschenkel (Ziffer 4 formen). Unteres Bein zur Brust ziehen. Tiefer Druck im Gesäß.</div><span class="stime">2 × 45 sek / Seite</span></div></div>
+    <div class="step-row"><div class="snum">4</div><div><div class="stitle">BWS Foam Roller</div><div class="sdesc">Foam Roller quer unter Rückenmitte. Arme kreuzen oder Hände hinter Kopf. Abschnitt für Abschnitt nach hinten sinken. Kein Roller? Handtuch eng rollen.</div><span class="stime">2 min</span></div></div>
+    <div class="step-row"><div class="snum">5</div><div><div class="stitle">Tiefe Kniebeuge halten</div><div class="sdesc">Tief in die Kniebeuge – Fersen am Boden, Oberkörper aufrecht. Ellenbogen gegen Knie-Innenseiten drücken. Anfänger: Fersen auf Erhöhung ok.</div><span class="stime">2 × 60 sek</span></div></div>
+  </div>
+  <div class="sec">Büro-Routine (täglich)</div>
+  <div class="card">
+    <div class="row"><span class="rn">Alle 60 Minuten aufstehen</span><span class="rv ok">2 min gehen</span></div>
+    <div class="row"><span class="rn">Mittags Spaziergang</span><span class="rv ok">10 min</span></div>
+    <div class="row"><span class="rn">Abends Dehnroutine</span><span class="rv ok">nie auslassen</span></div>
+    <div class="row"><span class="rn">Aufrecht sitzen</span><span class="rv">Becken neutral, nicht sacken</span></div>
+  </div>
+  <div class="hl green">Nach 4–6 Wochen täglich wirst du dich wie ein anderer Mensch fühlen. Das Dehnen ist für dich wichtiger als das Gym.</div>
+</div>
+
+<!-- PAGE: SAUNA -->
+<div id="page-sauna" class="page">
+  <div class="banner amber">
+    <div class="bico"><svg viewBox="0 0 24 24"><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41"/><circle cx="12" cy="12" r="5"/></svg></div>
+    <div><div class="blabel">Nach Gym oder Laufen</div><div class="bval">2–3 Gänge · ca. 60 min</div></div>
+  </div>
+  <div class="sec">Ablauf</div>
+  <div class="card">
+    <div class="step-row"><div class="snum">1</div><div><div class="stitle">Dehnen (10 min)</div><div class="sdesc">Zuerst dehnen – Muskeln sind noch warm. Beste Zeit dafür.</div><span class="stime">10 min</span></div></div>
+    <div class="step-row"><div class="snum">2</div><div><div class="stitle">Warm duschen + abtrocknen</div><div class="sdesc">Schweiß abwaschen. Gut abtrocknen – trockene Haut schwitzt schneller.</div><span class="stime">3 min</span></div></div>
+    <div class="step-row"><div class="snum">3</div><div><div class="stitle">1. Gang – untere Bank</div><div class="sdesc">Als Einsteiger unten anfangen (ca. 10°C kühler). Liegen ist besser als sitzen. Raus bei Schwindel.</div><span class="stime">8–12 min</span></div></div>
+    <div class="step-row"><div class="snum">4</div><div><div class="stitle">Abkühlung – wichtigster Schritt</div><div class="sdesc">2–3 min frische Luft → kalt duschen von Füssen nach oben. Nie direkt Kopf/Herz. Der Wechsel heiß/kalt ist der eigentliche Effekt.</div><span class="stime">3–5 min</span></div></div>
+    <div class="step-row"><div class="snum">5</div><div><div class="stitle">Pause + Wasser</div><div class="sdesc">Min. 10–15 min Pause. 0,3–0,5 l Wasser trinken. Nie direkt in den nächsten Gang.</div><span class="stime">10–15 min</span></div></div>
+    <div class="step-row"><div class="snum">6</div><div><div class="stitle">2. Gang optional</div><div class="sdesc">Gerne weiter oben. Wieder abkühlen und Pause danach.</div><span class="stime">10–15 min</span></div></div>
+    <div class="step-row"><div class="snum">7</div><div><div class="stitle">Warm abschliessen</div><div class="sdesc">Letzter Gang endet warm – Muskeln bleiben locker.</div><span class="stime">warm</span></div></div>
+  </div>
+  <div class="sec">Trinken</div>
+  <div class="card">
+    <div class="row"><span class="rn">Vor der Sauna</span><span class="rv">0,5 l</span></div>
+    <div class="row"><span class="rn">Zwischen Gängen</span><span class="rv">0,3–0,5 l</span></div>
+    <div class="row"><span class="rn">Nach der Sauna</span><span class="rv">0,5 l</span></div>
+    <div class="row"><span class="rn">Gesamt Trainingstag</span><span class="rv">2–3 l</span></div>
+  </div>
+  <div class="hl red">Kein Alkohol in der Sauna – Kreislaufkollaps ist real.</div>
+</div>
+
+<!-- PAGE: ERNÄHRUNG -->
+<div id="page-food" class="page">
+  <div class="sec">Tägliche Ziele</div>
+  <div class="stat-grid">
+    <div class="stat"><div class="stat-l">Kalorien</div><div class="stat-v">2.600 <span class="stat-u">kcal</span></div></div>
+    <div class="stat"><div class="stat-l">Protein</div><div class="stat-v">150 <span class="stat-u">g</span></div></div>
+    <div class="stat"><div class="stat-l">Kohlenhydrate</div><div class="stat-v">280 <span class="stat-u">g</span></div></div>
+    <div class="stat"><div class="stat-l">Fette</div><div class="stat-v">80 <span class="stat-u">g</span></div></div>
+  </div>
+  <div class="hl green">Leichter Kalorienüberschuss ~200–300 kcal für Muskelaufbau. Du bist schlank – aufbauen, nicht runteressen.</div>
+  <div class="sec">Beste Proteinquellen</div>
+  <div class="card">
+    <div class="row"><span class="rn">Hähnchenbrust</span><span class="rv ok">30 g / 100 g</span></div>
+    <div class="row"><span class="rn">Thunfisch (Dose)</span><span class="rv ok">25 g / 100 g</span></div>
+    <div class="row"><span class="rn">Eier</span><span class="rv ok">6 g / Ei</span></div>
+    <div class="row"><span class="rn">Magerquark</span><span class="rv ok">12 g / 100 g</span></div>
+    <div class="row"><span class="rn">Griech. Joghurt</span><span class="rv ok">10 g / 100 g</span></div>
+    <div class="row"><span class="rn">Lachs</span><span class="rv ok">22 g / 100 g</span></div>
+    <div class="row"><span class="rn">Whey Shake (optional)</span><span class="rv ok">25 g / Shake</span></div>
+  </div>
+  <div class="sec">Tagesplan</div>
+  <div class="card">
+    <div class="row"><span class="rn">Frühstück</span><span class="rv">3 Eier + Haferflocken + Banane</span></div>
+    <div class="row"><span class="rn">Snack</span><span class="rv">Griech. Joghurt + Nüsse</span></div>
+    <div class="row"><span class="rn">Mittagessen</span><span class="rv">Hähnchen + Reis + Gemüse</span></div>
+    <div class="row"><span class="rn">Nach Training</span><span class="rv">Whey oder Quark</span></div>
+    <div class="row"><span class="rn">Abendessen</span><span class="rv">Lachs + Kartoffeln + Gemüse</span></div>
+  </div>
+  <div class="sec">Weglassen / reduzieren</div>
+  <div class="card">
+    <div class="row"><span class="rn">Alkohol</span><span class="rv bad">hemmt Muskelaufbau stark</span></div>
+    <div class="row"><span class="rn">Zucker & Softdrinks</span><span class="rv bad">leere Kalorien</span></div>
+    <div class="row"><span class="rn">Fast Food täglich</span><span class="rv warn">gelegentlich ok</span></div>
+    <div class="row"><span class="rn">Schlaf unter 7 Std.</span><span class="rv bad">kein Muskelwachstum</span></div>
+  </div>
+</div>
+
+<!-- PAGE: MEHR -->
+<div id="page-mehr" class="page">
+  <div class="sec">Die 4 Trainingsregeln</div>
+  <div class="rule-card"><div class="rnum">Regel 1</div><div class="rtitle">Progressive Überladung</div><div class="rdesc">Jede Woche 1 Wdh. mehr oder 2,5 kg mehr. Ohne Steigerung wächst nichts. Der Fortschritt-Tab zeigt dir genau das.</div></div>
+  <div class="rule-card"><div class="rnum">Regel 2</div><div class="rtitle">Richtige Intensität</div><div class="rdesc">Letzter Satz = wirklich anstrengend (8–9 von 10). Wer locker trainiert, wächst nicht.</div></div>
+  <div class="rule-card"><div class="rnum">Regel 3</div><div class="rtitle">Saubere Technik</div><div class="rdesc">Lieber 10 kg weniger und korrekt. Verletzung = Wochen Pause. Bei Kniebeugen und Kreuzheben einmal Technik zeigen lassen.</div></div>
+  <div class="rule-card"><div class="rnum">Regel 4</div><div class="rtitle">Erholung respektieren</div><div class="rdesc">Muskeln wachsen im Schlaf. 7–8 Std. Schlaf ist nicht verhandelbar. Sauna beschleunigt die Erholung messbar.</div></div>
+  <div class="sec">Wann Übungen austauschen?</div>
+  <div class="card">
+    <div class="row"><span class="rn">Stagnation trotz guter Ernährung</span><span class="rv warn">nach 4–6 Wochen</span></div>
+    <div class="row"><span class="rn">Echte Gelenkschmerzen</span><span class="rv bad">sofort tauschen</span></div>
+    <div class="row"><span class="rn">Variation nach Fortschritt</span><span class="rv ok">nach 3–4 Monaten</span></div>
+    <div class="row"><span class="rn">Muskelkater</span><span class="rv ok">normal – weitermachen</span></div>
+  </div>
+  <div class="hl amber">Grundübungen (Bankdrücken, Kniebeugen, Kreuzheben) für 1–2 Jahre behalten solange Fortschritt da ist. Nicht ohne Grund tauschen.</div>
+  <div class="sec">Häufigste Fehler</div>
+  <div class="card">
+    <div class="row"><span class="rn">Zu leichtes Gewicht</span><span class="rv bad">kein Reiz, kein Wachstum</span></div>
+    <div class="row"><span class="rn">Kein Tagebuch</span><span class="rv bad">kein Fortschritt messbar</span></div>
+    <div class="row"><span class="rn">Zu wenig Protein</span><span class="rv warn">Muskeln können nicht wachsen</span></div>
+    <div class="row"><span class="rn">Ungeduld</span><span class="rv warn">Ergebnisse nach 2–3 Monaten</span></div>
+    <div class="row"><span class="rn">Dehnen überspringen</span><span class="rv bad">Steifheit bleibt, Verletzungen</span></div>
+  </div>
+  <div class="sec">Realistische Erwartungen</div>
+  <div class="card">
+    <div class="row"><span class="rn">Erste Kraftsteigerung</span><span class="rv ok">2–4 Wochen</span></div>
+    <div class="row"><span class="rn">Steifheit & Rücken besser</span><span class="rv ok">4–6 Wochen Dehnen</span></div>
+    <div class="row"><span class="rn">Sichtbare Veränderung</span><span class="rv ok">2–3 Monate</span></div>
+    <div class="row"><span class="rn">Deutlicher Unterschied</span><span class="rv ok">6–12 Monate</span></div>
+  </div>
+  <div class="hl green">Mit 27 Jahren reagiert dein Körper am stärksten auf Training. Du hast den perfekten Zeitpunkt – fang einfach an.</div>
+</div>
+
+<!-- BOTTOM NAV -->
+<div class="bottom-nav">
+  <button class="bni active" onclick="showPage('heute',this)">
+    <svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
+    <span>Heute</span>
+  </button>
+  <button class="bni" onclick="showPage('gym',this)">
+    <svg viewBox="0 0 24 24"><path d="M6 4v16M18 4v16M6 12h12"/><path d="M2 9h4M18 9h4M2 15h4M18 15h4"/></svg>
+    <span>Gym</span>
+  </button>
+  <button class="bni" onclick="showPage('dehnen',this)">
+    <svg viewBox="0 0 24 24"><circle cx="12" cy="5" r="2"/><path d="M12 7v6M9 21l3-8 3 8M7 12l5 2 5-2"/></svg>
+    <span>Dehnen</span>
+  </button>
+  <button class="bni" onclick="showPage('sauna',this)">
+    <svg viewBox="0 0 24 24"><path d="M12 2v4M8 3l1.5 3.5M16 3l-1.5 3.5"/><rect x="3" y="10" width="18" height="12" rx="2"/><path d="M7 16h10M7 20h6"/></svg>
+    <span>Sauna</span>
+  </button>
+  <button class="bni" onclick="showPage('food',this)">
+    <svg viewBox="0 0 24 24"><path d="M18 8h1a4 4 0 010 8h-1"/><path d="M2 8h16v9a4 4 0 01-4 4H6a4 4 0 01-4-4V8z"/><line x1="6" y1="1" x2="6" y2="4"/><line x1="10" y1="1" x2="10" y2="4"/><line x1="14" y1="1" x2="14" y2="4"/></svg>
+    <span>Essen</span>
+  </button>
+  <button class="bni" onclick="showPage('mehr',this)">
+    <svg viewBox="0 0 24 24"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/></svg>
+    <span>Mehr</span>
+  </button>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+const WO={
+  A:{label:'Gym A – Oberkörper Push',exercises:[
+    {id:'bank',name:'Bankdrücken',target:'4 × 8–10',unit:'kg'},
+    {id:'schrag',name:'Schrägbank KH',target:'3 × 10',unit:'kg'},
+    {id:'schulter',name:'Schulterdrücken',target:'3 × 10',unit:'kg'},
+    {id:'seitheben',name:'Seitheben Kabel',target:'3 × 15',unit:'kg'},
+    {id:'pushdown',name:'Trizeps Pushdowns',target:'3 × 12',unit:'kg'},
+    {id:'dips',name:'Dips',target:'3 × 10',unit:'kg'},
+  ]},
+  B:{label:'Gym B – Rücken & Beine',exercises:[
+    {id:'pulldown',name:'Lat-Pulldown',target:'4 × 8',unit:'kg'},
+    {id:'rudern',name:'Rudern sitzend',target:'3 × 10',unit:'kg'},
+    {id:'kniebeuge',name:'Kniebeugen',target:'4 × 8',unit:'kg'},
+    {id:'rdl',name:'Rumän. Kreuzheben',target:'3 × 10',unit:'kg'},
+    {id:'bizeps',name:'Bizeps Curls',target:'3 × 12',unit:'kg'},
+    {id:'plank',name:'Plank',target:'3 × 45 sek',unit:'sek'},
+  ]}
+};
+const PTITLES={heute:'Mein Plan',gym:'Gym Tracker',dehnen:'Dehnen',sauna:'Sauna',food:'Ernährung',mehr:'Regeln & Mehr'};
+const PSUBS={heute:'',gym:'Training · Verlauf · Fortschritt',dehnen:'Täglich 10 Minuten',sauna:'Nach Gym oder Laufen',food:'Tägliche Ziele & Tipps',mehr:'Regeln · Fehler · Erwartungen'};
+let curW='A';
+
+function gd(){try{return JSON.parse(localStorage.getItem('gd2')||'{}');}catch(e){return {};}}
+function sd(d){localStorage.setItem('gd2',JSON.stringify(d));}
+
+function getBest(id){
+  const ss=(gd().sessions||[]);let best=null;
+  for(const s of ss){const e=s.exercises&&s.exercises[id];if(!e)continue;
+    const v=[e.s1,e.s2,e.s3,e.s4].map(x=>parseFloat(x)).filter(x=>!isNaN(x)&&x>0);
+    if(v.length){const m=Math.max(...v);if(best===null||m>best)best=m;}}
+  return best;
+}
+
+function selW(w){
+  curW=w;
+  document.getElementById('btn-a').className='wsb'+(w==='A'?' sa':'');
+  document.getElementById('btn-b').className='wsb'+(w==='B'?' sb':'');
+  renderExercises();
+}
+
+function renderExercises(){
+  const c=document.getElementById('ex-container');
+  c.innerHTML='';
+  for(const ex of WO[curW].exercises){
+    const best=getBest(ex.id);
+    const ph=best!==null?`<div class="ex-prev"><span class="pv-label">Bisher bestes</span><span class="pv-val up">${best} ${ex.unit}</span></div>`
+      :`<div class="ex-prev"><span class="pv-label">Noch kein Eintrag</span><span class="pv-val none">– –</span></div>`;
+    c.innerHTML+=`<div class="ex-card">
+      <div class="ex-top"><div class="ex-name">${ex.name}</div><span class="ex-tgt">${ex.target}</span></div>
+      <div class="sets-note">${ex.unit} pro Satz · leere Felder = Satz weggelassen</div>
+      <div class="sets-grid">
+        <div class="sc"><div class="sl">Satz 1</div><input class="si" type="number" inputmode="decimal" placeholder="–" id="ex-${ex.id}-s1" min="0" step="0.5"></div>
+        <div class="sc"><div class="sl">Satz 2</div><input class="si" type="number" inputmode="decimal" placeholder="–" id="ex-${ex.id}-s2" min="0" step="0.5"></div>
+        <div class="sc"><div class="sl">Satz 3</div><input class="si" type="number" inputmode="decimal" placeholder="–" id="ex-${ex.id}-s3" min="0" step="0.5"></div>
+        <div class="sc"><div class="sl">Satz 4</div><input class="si" type="number" inputmode="decimal" placeholder="–" id="ex-${ex.id}-s4" min="0" step="0.5"></div>
+      </div>${ph}</div>`;
+  }
+}
+
+function saveSession(){
+  const exs=WO[curW].exercises;const exData={};let hasAny=false;
+  for(const ex of exs){
+    const s1=document.getElementById(`ex-${ex.id}-s1`).value;
+    const s2=document.getElementById(`ex-${ex.id}-s2`).value;
+    const s3=document.getElementById(`ex-${ex.id}-s3`).value;
+    const s4=document.getElementById(`ex-${ex.id}-s4`).value;
+    if(s1||s2||s3||s4)hasAny=true;
+    exData[ex.id]={s1,s2,s3,s4,name:ex.name,unit:ex.unit};
+  }
+  if(!hasAny){toast('Bitte mindestens ein Gewicht eintragen');return;}
+  const d=gd();if(!d.sessions)d.sessions=[];
+  const now=new Date();
+  d.sessions.unshift({date:now.toLocaleDateString('de-DE',{weekday:'short',day:'2-digit',month:'2-digit',year:'numeric'}),ts:now.getTime(),workout:curW,exercises:exData});
+  sd(d);renderExercises();toast('Training gespeichert!');
+}
+
+function renderHist(){
+  const sessions=(gd().sessions||[]);
+  const c=document.getElementById('hist-container');
+  if(!sessions.length){c.innerHTML='<div class="empty">Noch kein Training gespeichert.</div>';return;}
+  c.innerHTML='';
+  sessions.forEach((s,idx)=>{
+    const exs=WO[s.workout]?WO[s.workout].exercises:[];
+    let rows='';
+    for(const ex of exs){
+      const e=s.exercises&&s.exercises[ex.id];if(!e)continue;
+      const v=[e.s1,e.s2,e.s3,e.s4].filter(x=>x&&parseFloat(x)>0);
+      if(!v.length)continue;
+      rows+=`<div class="hex-row"><span style="color:var(--t)">${ex.name}</span><span style="font-size:12px;color:var(--t2)">${v.join(' / ')} ${e.unit||'kg'}</span></div>`;
+    }
+    c.innerHTML+=`<div class="hist-s">
+      <div class="hdr" onclick="togH(this)">
+        <div><div class="hdate">${s.date}</div></div>
+        <div style="display:flex;align-items:center;gap:8px;">
+          <span class="htype ${s.workout.toLowerCase()}">${s.workout==='A'?'Gym A':'Gym B'}</span>
+          <button class="del-btn" onclick="delS(event,${idx})"><svg viewBox="0 0 24 24"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14a2 2 0 01-2 2H8a2 2 0 01-2-2L5 6"/><path d="M10 11v6M14 11v6"/></svg></button>
+          <span class="hchev">›</span>
+        </div>
+      </div>
+      <div class="hbody">${rows||'<div style="font-size:13px;color:var(--t3);padding:4px 0;">Keine Einträge</div>'}</div>
+    </div>`;
+  });
+}
+
+function togH(hdr){
+  const b=hdr.nextElementSibling;const ch=hdr.querySelector('.hchev');
+  b.classList.toggle('open');ch.style.transform=b.classList.contains('open')?'rotate(90deg)':'';
+}
+
+function delS(e,idx){
+  e.stopPropagation();if(!confirm('Training löschen?'))return;
+  const d=gd();d.sessions.splice(idx,1);sd(d);renderHist();renderProg();
+}
+
+function findEx(id){
+  for(const w of Object.values(WO)){const e=w.exercises.find(x=>x.id===id);if(e)return e;}return null;
+}
+
+function renderProg(){
+  const d=gd();const sessions=d.sessions||[];
+  const fc=document.getElementById('prog-filter');
+  const pd=document.getElementById('prog-detail');
+  const pa=document.getElementById('prog-all');
+  if(!sessions.length){fc.innerHTML='';pd.innerHTML='<div class="empty">Noch keine Daten. Speichere dein erstes Training.</div>';pa.innerHTML='';return;}
+
+  // collect all exercise ids with data
+  const allIds=new Set();
+  for(const s of sessions){
+    const exs=WO[s.workout]?WO[s.workout].exercises:[];
+    for(const ex of exs){const e=s.exercises&&s.exercises[ex.id];if(!e)continue;
+      const v=[e.s1,e.s2,e.s3,e.s4].filter(x=>x&&parseFloat(x)>0);if(v.length)allIds.add(ex.id);}
+  }
+  const arr=Array.from(allIds);if(!arr.length){pd.innerHTML='<div class="empty">Noch keine Daten.</div>';return;}
+  let active=fc.dataset.active||arr[0];if(!allIds.has(active))active=arr[0];
+
+  // filter tabs
+  fc.innerHTML='';
+  for(const eid of arr){
+    const ex=findEx(eid);
+    const btn=document.createElement('button');
+    btn.className='ftab'+(eid===active?' active':'');
+    btn.textContent=ex?ex.name:eid;
+    btn.onclick=()=>{fc.dataset.active=eid;renderProg();};
+    fc.appendChild(btn);
+  }
+
+  // detail chart for selected exercise
+  const ex=findEx(active);const unit=ex?ex.unit:'kg';
+  const pts=[];
+  for(const s of [...sessions].reverse()){
+    const e=s.exercises&&s.exercises[active];if(!e)continue;
+    const v=[e.s1,e.s2,e.s3,e.s4].map(x=>parseFloat(x)).filter(x=>!isNaN(x)&&x>0);
+    if(!v.length)continue;
+    pts.push({date:s.date.substring(0,6),max:Math.max(...v),avg:+(v.reduce((a,b)=>a+b,0)/v.length).toFixed(1)});
+  }
+
+  if(!pts.length){pd.innerHTML='<div class="empty">Noch keine Einträge für diese Übung.</div>';}
+  else{
+    const maxV=Math.max(...pts.map(p=>p.max));
+    const first=pts[0].max;const last=pts[pts.length-1].max;
+    const diff=+(last-first).toFixed(1);
+    const show=pts.slice(-10);
+    let bars='';
+    for(const p of show){
+      const h=maxV>0?Math.round((p.max/maxV)*64):4;
+      bars+=`<div class="bwrap"><div style="height:${h}px" class="bar"></div><div class="bval">${p.max}</div><div class="bdate">${p.date}</div></div>`;
+    }
+    pd.innerHTML=`<div class="prog-card">
+      <div class="pname">${ex?ex.name:active} – Verlauf (Max/Einheit)</div>
+      <div class="pchart">${bars}</div>
+      <div class="pstats">
+        <div class="ps"><div class="psl">Start</div><div class="psv">${first} <span style="font-size:10px;font-weight:400">${unit}</span></div></div>
+        <div class="ps"><div class="psl">Aktuell</div><div class="psv">${last} <span style="font-size:10px;font-weight:400">${unit}</span></div></div>
+        <div class="ps"><div class="psl">Steigerung</div><div class="psv ${diff>=0?'up':''}">${diff>0?'+':''}${diff} <span style="font-size:10px;font-weight:400">${unit}</span></div></div>
+      </div>
+    </div>`;
+  }
+
+  // ALL exercises summary
+  let allHTML='';
+  for(const eid of arr){
+    const exInfo=findEx(eid);if(!exInfo)continue;
+    const epts=[];
+    for(const s of [...sessions].reverse()){
+      const e=s.exercises&&s.exercises[eid];if(!e)continue;
+      const v=[e.s1,e.s2,e.s3,e.s4].map(x=>parseFloat(x)).filter(x=>!isNaN(x)&&x>0);
+      if(v.length)epts.push(Math.max(...v));
+    }
+    if(!epts.length)continue;
+    const efirst=epts[0];const elast=epts[epts.length-1];
+    const ediff=+(elast-efirst).toFixed(1);
+    allHTML+=`<div class="row">
+      <span class="rn">${exInfo.name}</span>
+      <div style="display:flex;align-items:center;gap:8px;">
+        <span style="font-size:12px;color:var(--t2);">${elast} ${exInfo.unit}</span>
+        <span class="badge ${ediff>0?'b-green':ediff===0?'b-blue':'b-amber'}">${ediff>0?'+':''}${ediff} ${exInfo.unit}</span>
+      </div>
+    </div>`;
+  }
+  pa.innerHTML=allHTML?`<div class="card">${allHTML}</div>`:'';
+}
+
+function showPage(name,btn){
+  document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
+  document.querySelectorAll('.bni').forEach(b=>b.classList.remove('active'));
+  document.getElementById('page-'+name).classList.add('active');
+  btn.classList.add('active');
+  document.getElementById('page-title').textContent=PTITLES[name]||'Mein Plan';
+  document.getElementById('page-sub').textContent=PSUBS[name]||'';
+}
+
+function showSub(page,sub,btn){
+  document.querySelectorAll(`#page-${page} .subpage`).forEach(p=>p.classList.remove('active'));
+  document.querySelectorAll(`#page-${page} .ptab`).forEach(b=>b.classList.remove('active'));
+  document.getElementById(`${page}-${sub}`).classList.add('active');
+  btn.classList.add('active');
+  if(sub==='hist')renderHist();
+  if(sub==='prog')renderProg();
+}
+
+function toast(msg){
+  const t=document.getElementById('toast');t.textContent=msg;t.classList.add('show');
+  setTimeout(()=>t.classList.remove('show'),2200);
+}
+
+function setToday(){
+  const days=['Sonntag','Montag','Dienstag','Mittwoch','Donnerstag','Freitag','Samstag'];
+  const plans=['Aktiv erholen','Gym A – Oberkörper Push','Dehnen + Büro-Routine','Laufen + Sauna','Erholung & Dehnen','Gym B – Rücken & Beine','Aktiv erholen + Sauna'];
+  const colors=['amber','amber','teal','green','teal','blue','amber'];
+  const wdIds=[null,'wd1','wd2','wd3','wd4','wd5','wd6'];
+  const d=new Date().getDay();
+  document.getElementById('hday').textContent=days[d];
+  document.getElementById('hplan').textContent=plans[d];
+  document.getElementById('today-banner').className='banner '+colors[d];
+  const di=d===0?'wd6':wdIds[d];
+  if(di){const el=document.getElementById(di);if(el)el.classList.add('today');}
+  if(d===1)selW('A');else if(d===5)selW('B');
+}
+
+setToday();
+renderExercises();
+</script>
+</body>
+</html>
